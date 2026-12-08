@@ -1,0 +1,539 @@
+:root {
+  --bg-base: #040b17;
+  --bg-deep: #071426;
+  --card-bg-top: rgba(13, 30, 56, 0.92);
+  --card-bg-bottom: rgba(6, 15, 31, 0.96);
+  --border-subtle: rgba(148, 210, 255, 0.16);
+  --border-accent: rgba(56, 228, 245, 0.35);
+  --cyan: #36e4f5;
+  --cyan-soft: rgba(54, 228, 245, 0.14);
+  --text-main: #f8fafc;
+  --text-muted: #9fb7d3;
+  --text-dim: #7390b3;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 2.5vw, 24px);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--text-main);
+  background-color: var(--bg-base);
+  /* Static layered gradients: zero GPU blur filter cost */
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(18, 78, 128, 0.45) 0%, transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(14, 116, 144, 0.28) 0%, transparent 45%),
+    linear-gradient(145deg, #030914 0%, #0a1d38 55%, #040e1d 100%);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Subtle static architectural grid */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(148, 210, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 210, 255, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Moving SMK BRANTAS KARANGKATES background (compositor-only translate3d) */
+.bg-marquee {
+  position: fixed;
+  inset: -15%;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+  transform: rotate(-8deg);
+  contain: layout style paint;
+}
+
+.marquee-row {
+  display: flex;
+  overflow: hidden;
+  width: 100%;
+}
+
+.marquee-track {
+  display: flex;
+  flex-shrink: 0;
+  width: max-content;
+  will-change: transform;
+  animation: marquee-scroll 65s linear infinite;
+}
+
+.marquee-row--reverse .marquee-track {
+  animation-name: marquee-scroll-reverse;
+  animation-duration: 78s;
+}
+
+.marquee-row--slow .marquee-track {
+  animation-duration: 90s;
+}
+
+.marquee-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 2.2rem;
+  padding-right: 2.2rem;
+  font-size: clamp(26px, 4.4vw, 56px);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  white-space: nowrap;
+  color: rgba(148, 210, 255, 0.045);
+}
+
+.marquee-row--accent .marquee-group {
+  color: rgba(54, 228, 245, 0.055);
+}
+
+.marquee-dot {
+  color: rgba(54, 228, 245, 0.1);
+  font-size: 0.65em;
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-scroll-reverse {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Pause animations automatically when page is hidden */
+body.is-paused .marquee-track,
+body.is-paused .colon,
+body.is-paused .status-dot {
+  animation-play-state: paused;
+}
+
+/* Main container */
+.stage {
+  position: relative;
+  z-index: 1;
+  width: min(980px, 100%);
+}
+
+/* Elevated modern card (no expensive backdrop-filter over animated layers) */
+.panel {
+  position: relative;
+  padding: clamp(20px, 3.6vw, 38px) clamp(20px, 4.5vw, 52px);
+  border-radius: 28px;
+  border: 1px solid var(--border-subtle);
+  background: linear-gradient(165deg, var(--card-bg-top), var(--card-bg-bottom));
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  text-align: center;
+  overflow: hidden;
+}
+
+/* Crisp top accent line */
+.panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  opacity: 0.8;
+}
+
+/* Top bar with live badge & fullscreen button */
+.panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: clamp(12px, 2.2vw, 22px);
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--cyan-soft);
+  border: 1px solid var(--border-accent);
+  color: var(--cyan);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--cyan);
+  animation: pulse-dot 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.btn-fullscreen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-fullscreen:hover,
+.btn-fullscreen:focus-visible {
+  background: var(--cyan-soft);
+  border-color: var(--border-accent);
+  color: var(--cyan);
+  outline: none;
+}
+
+/* School branding */
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 3vw, 32px);
+}
+
+.logo {
+  display: block;
+  flex-shrink: 0;
+  width: clamp(82px, 12vw, 122px);
+  height: clamp(82px, 12vw, 122px);
+  object-fit: contain;
+}
+
+.brand-text {
+  text-align: left;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(22px, 3.8vw, 42px);
+  line-height: 1.12;
+  letter-spacing: 0.03em;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.tagline {
+  margin: 10px 0 0;
+  color: var(--cyan);
+  font-size: clamp(10px, 1.4vw, 14px);
+  letter-spacing: 0.16em;
+  font-weight: 700;
+}
+
+.divider {
+  height: 1px;
+  margin: clamp(16px, 2.6vw, 24px) 0;
+  background: linear-gradient(90deg, transparent, rgba(54, 228, 245, 0.45), transparent);
+}
+
+/* Clock section */
+.clock-label {
+  font-size: clamp(11px, 1.4vw, 14px);
+  letter-spacing: 0.24em;
+  color: var(--text-muted);
+  font-weight: 700;
+  margin-bottom: clamp(8px, 1.6vw, 14px);
+}
+
+.clock {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: clamp(4px, 1vw, 10px);
+  padding: clamp(12px, 2.2vw, 20px) clamp(20px, 4vw, 44px);
+  border-radius: 22px;
+  background: rgba(3, 10, 22, 0.62);
+  border: 1px solid rgba(148, 210, 255, 0.12);
+  box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.45);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(48px, 10.5vw, 104px);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.clock-part {
+  display: inline-block;
+  min-width: 2ch;
+}
+
+.clock-sec {
+  color: var(--cyan);
+}
+
+.colon {
+  color: var(--cyan);
+  opacity: 0.85;
+  animation: blink-colon 1s steps(2, start) infinite;
+}
+
+@keyframes blink-colon {
+  to {
+    opacity: 0.3;
+  }
+}
+
+/* Date & metadata bar */
+.meta-row {
+  margin-top: clamp(14px, 2.4vw, 22px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 16px;
+}
+
+.date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: clamp(14px, 2vw, 20px);
+  font-weight: 600;
+  text-transform: capitalize;
+  color: var(--text-main);
+}
+
+.year-badge {
+  padding: 9px 16px;
+  border-radius: 14px;
+  background: var(--cyan-soft);
+  border: 1px solid var(--border-accent);
+  color: var(--cyan);
+  font-size: clamp(14px, 1.8vw, 18px);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+/* Current weather forecast card */
+.weather-card {
+  margin: clamp(14px, 2.2vw, 20px) auto 0;
+  max-width: 780px;
+  padding: clamp(12px, 2vw, 16px) clamp(14px, 2.4vw, 22px);
+  border-radius: 18px;
+  background: rgba(5, 14, 30, 0.68);
+  border: 1px solid rgba(148, 210, 255, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  text-align: left;
+}
+
+.weather-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.weather-icon {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--cyan-soft);
+  border: 1px solid var(--border-accent);
+  color: var(--cyan);
+}
+
+.weather-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.weather-info {
+  min-width: 0;
+}
+
+.weather-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+}
+
+.weather-condition {
+  font-size: clamp(14px, 1.8vw, 17px);
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.weather-updated {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-dim);
+}
+
+.weather-location {
+  margin-top: 2px;
+  font-size: clamp(11px, 1.3vw, 13px);
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.weather-metrics {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.weather-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.metric-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.metric-value {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(18px, 2.2vw, 22px);
+  font-weight: 700;
+  color: var(--cyan);
+  line-height: 1.1;
+}
+
+.weather-divider {
+  width: 1px;
+  height: 30px;
+  background: rgba(148, 210, 255, 0.16);
+}
+
+.footer {
+  margin-top: clamp(14px, 2.2vw, 20px);
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+  .brand {
+    flex-direction: column;
+    text-align: center;
+    gap: 14px;
+  }
+
+  .brand-text {
+    text-align: center;
+  }
+
+  .tagline {
+    letter-spacing: 0.09em;
+  }
+
+  .panel {
+    border-radius: 22px;
+  }
+
+  .clock {
+    padding: 14px 16px;
+    border-radius: 16px;
+  }
+
+  .weather-card {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .weather-main {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .weather-status-row {
+    justify-content: center;
+  }
+
+  .weather-metrics {
+    width: 100%;
+    justify-content: center;
+    padding-top: 10px;
+    border-top: 1px solid rgba(148, 210, 255, 0.1);
+  }
+
+  .weather-metric {
+    align-items: center;
+  }
+}
+
+/* Respect OS reduced-motion setting */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .colon,
+  .status-dot {
+    animation: none;
+  }
+}
